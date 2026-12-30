@@ -82,7 +82,7 @@ describe("liên hệ", () => {
   });
 
   it("chỉ đổi số di động Việt Nam sang dạng quốc tế", () => {
-    expect(internationalPhone("0901 234 567")).toBe("+84 901 234 567");
+    expect(internationalPhone("0355 871 460")).toBe("+84 355 871 460");
     expect(internationalPhone("+1 202 555 0100")).toBe("+1 202 555 0100");
     expect(internationalPhone("1900 1234")).toBe("1900 1234");
   });
