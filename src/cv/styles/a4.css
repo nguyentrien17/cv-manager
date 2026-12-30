@@ -306,6 +306,19 @@ body {
 
 .cv-tech {
   color: var(--muted);
+  break-before: avoid;
+}
+
+/* CV dài hai trang: đừng để tên dự án ở cuối trang, hay một dòng lẻ rớt sang trang sau. */
+.cv-entry-head + .cv-text,
+.cv-child li:first-child,
+.cv-child li:nth-last-child(2) {
+  break-after: avoid;
+}
+
+.cv-child > .cv-text,
+.cv-child li {
+  break-inside: avoid;
 }
 
 .cv-tech-label {
