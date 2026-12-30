@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Bảng màu và phông chung của trang quản trị. Dùng qua lớp Tailwind: bg-surface, text-muted… */
+@theme {
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+
+  --color-canvas: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-ink: #151b26;
+  --color-muted: #566072;
+  --color-line: #dfe3ea;
+  --color-line-strong: #b9c1ce;
+  --color-brand: #0b4fb3;
+  --color-brand-strong: #083d8c;
+  --color-brand-soft: #eaf1fb;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+  --color-ok: #146c43;
+  --color-ok-soft: #e6f4ec;
+  --color-warn: #875200;
+  --color-warn-soft: #fdf2dc;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans text-[15px] leading-normal antialiased;
+    overflow-wrap: break-word;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(input[type="radio"]),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Mở hộp thoại thì Radix thêm lề bằng bề rộng thanh cuộn. html đã giữ sẵn chỗ đó (scrollbar-gutter),
+   nên bỏ lề đi, nếu không cả trang nhích sang trái mỗi lần mở hộp. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
+/* Vệt bóng ở mép còn nội dung bị khuất, vì điện thoại không hiện thanh cuộn. */
+@utility scroll-shadow {
+  background:
+    linear-gradient(var(--color-surface) 40%, transparent) top / 100% 2.5rem no-repeat local,
+    linear-gradient(transparent, var(--color-surface) 60%) bottom / 100% 2.5rem no-repeat local,
+    linear-gradient(rgb(21 27 38 / 0.2), transparent) top / 100% 0.75rem no-repeat scroll,
+    linear-gradient(transparent, rgb(21 27 38 / 0.2)) bottom / 100% 0.75rem no-repeat scroll,
+    var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

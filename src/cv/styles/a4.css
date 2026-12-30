@@ -1,0 +1,758 @@
+/*
+ * CV khổ A4: dùng cho khung xem trước và cho PDF.
+ * Các mẫu khác nhau ở phần cuối tệp, chọn bằng data-template.
+ *
+ * Mọi khoảng cách tính theo pt/mm để bản in giống nhau trên mọi máy.
+ */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+}
+
+.cv {
+  --ink: #1a2230;
+  --muted: #55606f;
+  --separator: var(--accent-line);
+  --lh: 1.42;
+  --gap-section: 10pt;
+  --gap-title: 4pt;
+  --gap-entry: 7pt;
+  --gap-line: 1.6pt;
+  --pad-x: 14mm;
+  --pad-y: 11.5mm;
+
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: calc(9.6pt * var(--scale, 1));
+  line-height: var(--lh);
+  font-kerning: normal;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.cv[data-density="compact"] {
+  --lh: 1.34;
+  --gap-section: 7.5pt;
+  --gap-title: 3pt;
+  --gap-entry: 5pt;
+  --gap-line: 0.8pt;
+  --pad-x: 13mm;
+  --pad-y: 10mm;
+}
+
+.cv[data-density="relaxed"] {
+  --lh: 1.52;
+  --gap-section: 14pt;
+  --gap-title: 5.5pt;
+  --gap-entry: 9.5pt;
+  --gap-line: 2.6pt;
+  --pad-x: 15mm;
+  --pad-y: 13.5mm;
+}
+
+/* Lề trên và dưới lặp lại ở mỗi trang khi CV dài hơn một trang. */
+.cv-inner {
+  padding: var(--pad-y) var(--pad-x);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.cv h1,
+.cv h2,
+.cv h3,
+.cv h4,
+.cv p,
+.cv ul {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.cv ul {
+  list-style: none;
+}
+
+.cv a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cv strong {
+  font-weight: 600;
+}
+
+/* Phần đầu */
+
+.cv-name {
+  color: var(--accent-ink);
+  font-weight: 700;
+  line-height: 1.24;
+}
+
+.cv .cv-name {
+  font-size: 2.35em;
+}
+
+.cv .cv-headline {
+  margin-top: 1pt;
+  font-size: 1.22em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cv-contacts {
+  line-height: 1.5;
+}
+
+.cv .cv-contacts {
+  margin-top: 4pt;
+}
+
+/*
+ * Vạch ngăn là nền của một dấu cách. Khi mục sau xuống dòng, trình duyệt bỏ dấu cách ở
+ * cuối dòng nên vạch cũng biến mất, không còn vạch thừa. Chữ trích từ PDF chỉ thấy dấu cách.
+ */
+.cv-contacts li {
+  display: inline;
+}
+
+.cv-contact {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.cv-contacts li:not(:last-child)::after {
+  content: " ";
+  word-spacing: 13pt;
+  background: linear-gradient(var(--separator), var(--separator)) center / 0.7pt 0.95em no-repeat;
+}
+
+.cv-photo {
+  display: block;
+  width: 25mm;
+  height: 31mm;
+  object-fit: cover;
+  object-position: 50% 0;
+  background: var(--accent-soft);
+  border-radius: 2mm;
+}
+
+/* Mục */
+
+.cv-section + .cv-section {
+  margin-top: var(--gap-section);
+}
+
+.cv .cv-h2 {
+  margin-bottom: var(--gap-title);
+  color: var(--accent-ink);
+  font-size: 1.1em;
+  font-weight: 700;
+  line-height: 1.35;
+  break-after: avoid;
+}
+
+/* Tránh dòng cuối chỉ còn một chữ. */
+.cv-text,
+.cv-bullets li {
+  text-wrap: pretty;
+}
+
+.cv-text {
+  orphans: 2;
+  widows: 2;
+}
+
+.cv .cv-entry-head + :not(.cv-child),
+.cv .cv-text + .cv-text,
+.cv .cv-text + .cv-bullets,
+.cv .cv-bullets + .cv-tech,
+.cv .cv-text + .cv-tech {
+  margin-top: var(--gap-line);
+}
+
+.cv-skills li + li,
+.cv-bullets li + li {
+  margin-top: var(--gap-line);
+}
+
+.cv-bullets li {
+  padding-left: 10pt;
+  orphans: 2;
+  widows: 2;
+}
+
+/*
+ * Chấm đầu dòng nằm trong dòng chữ, không dùng position: phần tử có position được vẽ sau
+ * cùng, khiến mọi gạch đầu dòng bị dồn xuống cuối khi phần mềm lọc hồ sơ đọc chữ từ PDF.
+ */
+.cv-bullets li::before {
+  content: "";
+  display: inline-block;
+  width: 2.8pt;
+  height: 2.8pt;
+  margin: 0 5.2pt 0 -8pt;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  vertical-align: 0.22em;
+}
+
+/* Công việc, dự án, học vấn */
+
+.cv-entry + .cv-entry {
+  margin-top: var(--gap-entry);
+}
+
+/* Dự án nằm thụt vào trong công ty và có vạch dọc riêng, để không lẫn với công ty khác. */
+.cv-child {
+  margin: calc(var(--gap-entry) * 0.6) 0 0 1.5mm;
+  padding-left: 3.5mm;
+  border-left: 1.2pt solid var(--accent-line);
+}
+
+.cv-child + .cv-child {
+  margin-top: 0;
+  padding-top: calc(var(--gap-entry) * 0.8);
+}
+
+/* Sau các dự án, công ty kế tiếp cần cách xa hơn hẳn. */
+.cv-entry:has(> .cv-child) + .cv-entry {
+  margin-top: calc(var(--gap-entry) * 1.5);
+}
+
+.cv-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10pt;
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+.cv-entry-title {
+  min-width: 0;
+  font-weight: 700;
+}
+
+.cv-entry .cv-entry-title {
+  font-size: 1.04em;
+}
+
+.cv-entry-sub,
+.cv-entry-place {
+  font-weight: 600;
+}
+
+.cv-entry-place,
+.cv-sep {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cv-child .cv-entry-title {
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.cv-child .cv-entry-sub {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cv-entry-site {
+  font-weight: 400;
+}
+
+/* Gạch chân để người đọc biết bấm được. */
+.cv .cv-entry-link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 0.5pt;
+  text-underline-offset: 1.5pt;
+}
+
+.cv-period {
+  flex: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cv-child .cv-period {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.cv-tech {
+  color: var(--muted);
+}
+
+.cv-tech-label {
+  font-weight: 600;
+}
+
+/* Cổ điển: chữ canh trái, tên mục nằm trên dải nền nhạt */
+
+.cv[data-template="classic"] .cv-head {
+  display: flex;
+  align-items: center;
+  gap: 7mm;
+  margin-bottom: var(--gap-section);
+}
+
+.cv[data-template="classic"] .cv-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.cv[data-template="classic"] .cv-name {
+  color: var(--ink);
+}
+
+.cv[data-template="classic"] .cv-headline {
+  color: var(--accent-ink);
+}
+
+.cv[data-template="classic"] .cv-h2 {
+  padding: 1.6pt 6pt;
+  border-left: 2.4pt solid var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Tiêu đề bên lề: tên mục đứng riêng ở cột trái, liên hệ xếp dọc ở góc phải */
+
+.cv[data-template="margin"] {
+  --label: 34mm;
+}
+
+.cv[data-template="margin"] .cv-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 7mm;
+  margin-bottom: calc(var(--gap-section) * 1.1);
+}
+
+.cv[data-template="margin"] .cv-id {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  grid-template-rows: 1fr auto;
+  column-gap: 8mm;
+  min-width: 0;
+}
+
+.cv[data-template="margin"] .cv-name {
+  align-self: end;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cv[data-template="margin"] .cv-headline {
+  color: var(--accent-ink);
+  font-weight: 400;
+}
+
+.cv[data-template="margin"] .cv-contacts {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  margin-top: 0;
+  text-align: right;
+}
+
+.cv[data-template="margin"] .cv-contacts li {
+  display: block;
+}
+
+.cv[data-template="margin"] .cv-contacts li::after {
+  content: none;
+}
+
+/*
+ * Khối trôi được vẽ trước mọi dòng chữ khác, nên tên mục sẽ đứng trước cả họ tên khi trích
+ * chữ từ PDF. Phần tử của lưới thì vẽ trọn từng cái một, giữ đúng thứ tự đọc.
+ */
+.cv[data-template="margin"] .cv-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Tên mục là khối trôi thay vì lưới, để mục dài vẫn ngắt được giữa hai trang in. */
+.cv[data-template="margin"] .cv-section {
+  display: flow-root;
+  padding-left: var(--label);
+  padding-top: calc(var(--gap-section) * 0.8);
+  border-top: 0.7pt solid var(--accent-line);
+}
+
+.cv[data-template="margin"] .cv-section + .cv-section {
+  margin-top: calc(var(--gap-section) * 0.8);
+}
+
+.cv[data-template="margin"] .cv-h2 {
+  float: left;
+  width: calc(var(--label) - 5mm);
+  margin-left: calc(var(--label) * -1);
+  margin-bottom: 0;
+  font-size: 1em;
+  line-height: var(--lh);
+}
+
+.cv[data-template="margin"] .cv-period {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Dòng thời gian: năm tháng ở cột trái, mỗi việc là một mốc trên vạch dọc */
+
+.cv[data-template="timeline"] {
+  --when: 11.6em;
+  --rail: 5mm;
+}
+
+.cv[data-template="timeline"] .cv-head {
+  display: flex;
+  align-items: center;
+  gap: 7mm;
+  margin-bottom: var(--gap-section);
+  padding-bottom: calc(var(--gap-section) * 0.9);
+  border-bottom: 2pt solid var(--accent);
+}
+
+.cv[data-template="timeline"] .cv-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.cv[data-template="timeline"] .cv-name {
+  font-size: 2.2em;
+}
+
+.cv[data-template="timeline"] .cv-h2 {
+  font-size: 1.2em;
+}
+
+.cv[data-template="timeline"] .cv-entry {
+  margin-left: var(--when);
+  padding-left: var(--rail);
+  border-left: 0.8pt solid var(--accent-line);
+}
+
+/* Khoảng cách giữa hai việc nằm trong khung, để vạch dọc chạy liền từ mốc này sang mốc kia. */
+.cv[data-template="timeline"] .cv-entry + .cv-entry {
+  margin-top: 0;
+  padding-top: var(--gap-entry);
+}
+
+.cv[data-template="timeline"] .cv-entry:has(> .cv-child) + .cv-entry {
+  padding-top: calc(var(--gap-entry) * 1.5);
+}
+
+.cv[data-template="timeline"] .cv-entry-head {
+  justify-content: flex-start;
+  gap: 0;
+  margin-left: calc((var(--when) + var(--rail)) * -1);
+}
+
+.cv[data-template="timeline"] .cv-period {
+  order: -1;
+  width: calc(var(--when) + var(--rail));
+}
+
+.cv[data-template="timeline"] .cv-entry-title::before {
+  content: "";
+  display: inline-block;
+  width: 5pt;
+  height: 5pt;
+  margin: 0 calc(var(--rail) - 2.1pt) 0 calc(-2.9pt - var(--rail));
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.1em;
+}
+
+
+/* Việc không ghi thời gian vẫn phải thẳng cột với các việc khác. */
+.cv[data-template="timeline"] .cv-entry-title:last-child {
+  margin-left: calc(var(--when) + var(--rail));
+}
+
+/* Dự án không phải một mốc: thời gian của nó nằm bên phải, trong phần thụt vào. */
+.cv[data-template="timeline"] .cv-child .cv-entry-head {
+  justify-content: space-between;
+  gap: 10pt;
+  margin-left: 0;
+}
+
+.cv[data-template="timeline"] .cv-child .cv-period {
+  order: 0;
+  width: auto;
+}
+
+.cv[data-template="timeline"] .cv-child .cv-entry-title::before {
+  content: none;
+}
+
+.cv[data-template="timeline"] .cv-child .cv-entry-title:last-child {
+  margin-left: 0;
+}
+
+/* Hiện đại: dải màu trên cùng, ảnh nằm trong dải */
+
+.cv[data-template="modern"] .cv-head {
+  display: flex;
+  align-items: center;
+  gap: 8mm;
+  margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) calc(var(--gap-section) * 1.15);
+  padding: 8mm var(--pad-x);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.cv[data-template="modern"] .cv-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.cv[data-template="modern"] .cv-name,
+.cv[data-template="modern"] .cv-headline {
+  color: var(--on-accent);
+}
+
+.cv[data-template="modern"] .cv-contacts {
+  --separator: color-mix(in srgb, var(--on-accent) 45%, var(--accent));
+  color: var(--on-accent-soft);
+}
+
+.cv[data-template="modern"] .cv-h2 {
+  padding-bottom: 1.5pt;
+  border-bottom: 1.2pt solid var(--accent-line);
+}
+
+/* Các mẫu hai cột: nền của cột phụ kéo hết trang */
+
+.cv:is([data-template="sidebar"], [data-template="solid"], [data-template="panel"]) {
+  --side: 62mm;
+  --side-pad: 8mm;
+}
+
+.cv-side-bg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--side);
+  background: var(--accent-soft);
+}
+
+.cv:is([data-template="sidebar"], [data-template="solid"], [data-template="panel"]) .cv-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "side head"
+    "side main";
+  padding-inline: 0;
+}
+
+.cv:is([data-template="sidebar"], [data-template="solid"]) .cv-head {
+  grid-area: head;
+  padding: 0 var(--pad-x) var(--gap-section) var(--side-pad);
+}
+
+.cv:is([data-template="sidebar"], [data-template="solid"]) .cv-main {
+  grid-area: main;
+  padding: 0 var(--pad-x) 0 var(--side-pad);
+}
+
+.cv-side {
+  grid-area: side;
+  padding: 0 7mm 0 9mm;
+}
+
+.cv-side .cv-photo {
+  width: 32mm;
+  height: 40mm;
+  margin-bottom: 6mm;
+  background: #fff;
+}
+
+.cv-side .cv-section + .cv-section {
+  margin-top: calc(var(--gap-section) * 1.25);
+}
+
+.cv .cv-side .cv-skills li + li {
+  margin-top: calc(var(--gap-line) + 2.4pt);
+}
+
+.cv-side .cv-skill-name,
+.cv-side .cv-entry-head,
+.cv-side .cv-entry-title,
+.cv-side .cv-entry-sub {
+  display: block;
+}
+
+.cv-side .cv-colon,
+.cv-side .cv-sep {
+  display: none;
+}
+
+.cv .cv-side .cv-entry-sub {
+  font-weight: 400;
+}
+
+/* Hai cột: nền nhạt */
+
+.cv[data-template="sidebar"] .cv-name {
+  font-size: 2.2em;
+}
+
+.cv[data-template="sidebar"] .cv-h2 {
+  padding-bottom: 1.5pt;
+  border-bottom: 0.8pt solid var(--accent-line);
+}
+
+/* Cột đậm: cột phụ dùng màu nhấn làm nền, chữ trắng; tên mục bên phải là nhãn cùng màu */
+
+.cv[data-template="solid"] .cv-side-bg {
+  background: var(--accent);
+}
+
+.cv[data-template="solid"] .cv-side {
+  --accent-ink: var(--on-accent);
+  --accent-line: color-mix(in srgb, var(--on-accent) 45%, var(--accent));
+  --muted: var(--on-accent-soft);
+  color: var(--on-accent);
+}
+
+.cv[data-template="solid"] .cv-name {
+  color: var(--ink);
+  font-size: 2.3em;
+}
+
+.cv[data-template="solid"] .cv-headline {
+  color: var(--accent-ink);
+}
+
+.cv[data-template="solid"] .cv-side .cv-h2 {
+  padding-bottom: 1.5pt;
+  border-bottom: 1pt solid var(--accent-line);
+}
+
+.cv[data-template="solid"] .cv-main .cv-h2 {
+  width: fit-content;
+  padding: 1.4pt 7pt;
+  border-radius: 1.5pt;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Cột phải: dải màu chạy hết bề ngang, ảnh và kỹ năng nằm bên phải */
+
+.cv[data-template="panel"] .cv-side-bg {
+  right: 0;
+  left: auto;
+}
+
+.cv[data-template="panel"] .cv-inner {
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  grid-template-areas:
+    "head head"
+    "main side";
+}
+
+.cv[data-template="panel"] .cv-head {
+  grid-area: head;
+  margin-top: calc(var(--pad-y) * -1);
+  margin-bottom: 7mm;
+  padding: 8mm var(--pad-x) 7mm;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.cv[data-template="panel"] :is(.cv-name, .cv-headline) {
+  color: var(--on-accent);
+}
+
+.cv[data-template="panel"] .cv-contacts {
+  --separator: color-mix(in srgb, var(--on-accent) 45%, var(--accent));
+  color: var(--on-accent-soft);
+}
+
+.cv[data-template="panel"] .cv-main {
+  grid-area: main;
+  padding: 0 var(--side-pad) 0 var(--pad-x);
+}
+
+.cv[data-template="panel"] .cv-side {
+  padding: 0 9mm 0 7mm;
+}
+
+.cv[data-template="panel"] .cv-h2 {
+  padding-bottom: 2pt;
+  border-bottom: 1.4pt solid var(--accent);
+}
+
+/* Harvard: đen trắng, căn giữa, không ảnh. Dễ đọc nhất với phần mềm lọc hồ sơ. */
+
+.cv[data-template="harvard"] {
+  --muted: #3f4650;
+  --separator: #8a919c;
+}
+
+.cv[data-template="harvard"] .cv-head {
+  margin-bottom: calc(var(--gap-section) * 0.9);
+  text-align: center;
+}
+
+.cv[data-template="harvard"] .cv-name {
+  font-size: 2.1em;
+}
+
+.cv[data-template="harvard"] .cv-headline {
+  font-weight: 400;
+}
+
+.cv[data-template="harvard"] .cv-h2 {
+  padding-bottom: 1pt;
+  border-bottom: 0.8pt solid #111;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cv[data-template="harvard"] .cv-period {
+  font-weight: 400;
+}
+
+@media print {
+  /* Chiều cao do khổ giấy quyết định; giữ 297mm có thể sinh thêm một trang trắng vì làm tròn. */
+  .cv {
+    min-height: 0;
+  }
+
+  /* Phần tử cố định được Chrome lặp lại ở mọi trang in. */
+  .cv-side-bg {
+    position: fixed;
+  }
+}

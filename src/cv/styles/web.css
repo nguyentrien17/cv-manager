@@ -1,0 +1,876 @@
+/*
+ * Trang công khai của một CV. Các mẫu dùng chung một cây HTML: phần chung viết trước,
+ * rồi tới màn hình rộng, phần riêng của từng mẫu (data-template) và cuối cùng là bản in.
+ *
+ * Kích thước và mốc đổi bố cục tính theo em, nên người đặt cỡ chữ lớn trong trình duyệt
+ * tự được bố cục của màn hình hẹp thay vì chữ to chen trong cột nhỏ.
+ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+}
+
+.web,
+.web-notice,
+.web-message {
+  --ink: #171a21;
+  --muted: #565c68;
+  --line: #d8dce3;
+  --underline: #868e9c;
+  font-family: var(--font, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif);
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.web {
+  --name: var(--accent-ink);
+  --heading: var(--accent-ink);
+  --focus: var(--accent-ink);
+  --button: var(--accent);
+  --button-text: var(--on-accent);
+  --button-edge: var(--accent-ink);
+  --edge: clamp(16px, 5vw, 48px);
+  --side: clamp(8.5em, 18vw, 11em);
+  --gap: clamp(1.5em, 4vw, 3em);
+  /* Vừa đủ để chữ hoa hai tầng dấu (Ẳ, Ễ) không chạm dấu nặng của dòng trên; đo theo từng phông. */
+  --leading: 1.5;
+  font-size: 1rem;
+}
+
+.web[data-font="inter"] {
+  --leading: 1.4;
+}
+
+.web[data-font="source-serif"] {
+  --leading: 1.35;
+  font-size: 1.0625rem;
+}
+
+:where(.web) :where(h1, h2, h3, h4, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.web) :where(a) {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 0.22em;
+}
+
+.web a:hover {
+  text-decoration-color: currentColor;
+}
+
+.web a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.web-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.web-wrap {
+  max-width: 52em;
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+
+/* Phần đầu */
+
+.web-head-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1em;
+  padding-block: 1.25em 1.5em;
+}
+
+/* Rộng tối thiểu bằng từ dài nhất: không đủ chỗ cạnh ảnh thì ảnh xuống dòng, tên không bị bẻ. */
+.web-id {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: min-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+/* Không có dòng liên hệ ngăn ở giữa thì họ tên vẫn phải giữ trọn một hàng, không chen với nút tải. */
+.web-head-in:not(:has(.web-contacts, .web-photo)) .web-id {
+  flex-basis: 100%;
+}
+
+.web-name {
+  font-size: clamp(1.75em, 1.1em + 3vw, 2.625em);
+  font-weight: 700;
+  line-height: var(--leading);
+  letter-spacing: -0.01em;
+  color: var(--name);
+  text-wrap: balance;
+}
+
+.web-headline {
+  font-size: clamp(1.0625em, 1em + 0.5vw, 1.25em);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.web-photo {
+  position: relative;
+  flex: none;
+  width: 5em;
+  height: 6.25em;
+  border-radius: 4px;
+  background: var(--photo, var(--accent-soft));
+}
+
+.web-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+/* Trên màn hình hẹp, liên hệ và nút tải xếp chung một hàng tự xuống dòng với VI/EN. */
+.web-reach {
+  display: contents;
+}
+
+.web-contacts {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  column-gap: 1.25em;
+  min-width: 0;
+  margin-top: 0.25em;
+  font-size: 0.9375em;
+  list-style: none;
+}
+
+.web-contacts li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.web-contacts li > * {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.web-pdf {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 48px;
+  margin-top: 0.5em;
+  padding: 0.5em 1.25em;
+  border: 1px solid var(--button-edge);
+  border-radius: 4px;
+  background: var(--button);
+  color: var(--button-text);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration-line: none;
+}
+
+.web-pdf:hover {
+  text-decoration-line: underline;
+}
+
+.web-langs {
+  display: flex;
+  margin-top: 0.5em;
+}
+
+.web-langs a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: max(44px, 2.25em);
+  min-height: 44px;
+}
+
+.web-langs [aria-current] {
+  font-weight: 700;
+  text-decoration-line: none;
+}
+
+/* Các mục */
+
+.web-section {
+  padding-block: 1.5em 1.75em;
+  border-top: 1px solid var(--line);
+}
+
+.web-h2 {
+  font-size: 1.25em;
+  font-weight: 700;
+  line-height: var(--leading);
+  color: var(--heading);
+  text-wrap: balance;
+}
+
+.web-text,
+.web-bullets li {
+  text-wrap: pretty;
+}
+
+.web-h2 + .web-body,
+.web-text + *,
+.web-entry-head + *,
+.web-tech {
+  margin-top: 0.5em;
+}
+
+.web-bullets {
+  padding-left: 1.15em;
+}
+
+.web-bullets li + li {
+  margin-top: 0.35em;
+}
+
+.web-bullets li::marker {
+  color: var(--heading);
+}
+
+.web-item {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.web-skills {
+  list-style: none;
+}
+
+/*
+ * Tên nhóm đứng bên trái khi còn đủ chỗ cho các kỹ năng, không thì tự nằm lên trên. Tỷ lệ giãn
+ * 1:999 để lúc đứng chung hàng tên nhóm giữ bề rộng cột, còn lúc nằm riêng thì dùng cả dòng.
+ */
+.web-skills li {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
+}
+
+.web-skills li + li {
+  margin-top: 0.5em;
+}
+
+.web-skill-name {
+  flex: 1 1 9.5em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.web-skills .web-items {
+  flex: 999 1 15em;
+}
+
+.web-entry + .web-entry {
+  margin-top: 2em;
+}
+
+.web-entry-title {
+  font-size: 1.125em;
+  font-weight: 700;
+  line-height: var(--leading);
+}
+
+.web-child .web-entry-title {
+  font-size: 1em;
+}
+
+.web-entry-sub {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
+}
+
+/* Vùng chạm cao 44px nhưng dòng chữ không giãn ra: phần thừa lấn sang khoảng trống trên và dưới. */
+.web-entry-link {
+  min-width: 44px;
+  padding-block: calc(22px - 0.8em);
+  margin-block: calc(0.8em - 22px);
+}
+
+.web-when {
+  font-size: 0.9375em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.web-entry > .web-entry-head .web-period {
+  color: var(--ink);
+}
+
+.web-period + .web-place::before {
+  content: "·";
+  margin-inline: 0.25em 0.5em;
+}
+
+.web-tech {
+  font-size: 0.9375em;
+}
+
+.web-tech-label {
+  color: var(--muted);
+}
+
+.web-children {
+  margin-top: 1.25em;
+  margin-left: 0.25em;
+  padding-left: 1em;
+  border-left: 3px solid var(--accent-line);
+}
+
+.web-child + .web-child {
+  margin-top: 1.5em;
+}
+
+.web-foot {
+  padding-bottom: 2.5em;
+}
+
+.web-foot p {
+  padding-top: 1em;
+  border-top: 1px solid var(--line);
+  font-size: 0.875em;
+  color: var(--muted);
+}
+
+/* Điện thoại xoay ngang, máy tính bảng nhỏ: đủ chỗ đặt thời gian sang bên phải */
+
+@media (min-width: 36em) {
+  .web-photo {
+    width: 6em;
+    height: 7.5em;
+  }
+
+  .web-pdf {
+    flex-grow: 0;
+  }
+
+  .web-entry-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(40%);
+    column-gap: 1.5em;
+    align-items: baseline;
+  }
+
+  .web-entry-title,
+  .web-entry-sub {
+    grid-column: 1;
+  }
+
+  .web-when {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    text-align: right;
+  }
+
+  .web-period,
+  .web-place {
+    display: block;
+  }
+
+  .web-period + .web-place::before {
+    content: none;
+  }
+}
+
+/* Màn hình rộng: tên mục nằm cột trái cùng ảnh, họ tên nằm cùng cột với nội dung */
+
+@media (min-width: 48em) {
+  .web-head-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--gap);
+    row-gap: 0.75em;
+    padding-block: 2.25em;
+  }
+
+  .web-head-in[data-photo="yes"] {
+    grid-template-columns: var(--side) minmax(0, 1fr);
+  }
+
+  .web-id,
+  .web-langs {
+    grid-column: -2;
+    grid-row: 1;
+    align-self: end;
+    align-self: last baseline;
+    width: auto;
+  }
+
+  /* VI/EN nằm cuối dòng chức danh, ngay trên nút tải, để họ tên dài vẫn dùng hết bề ngang. */
+  .web-langs {
+    justify-self: end;
+    margin: 0 0 -0.5em;
+  }
+
+  .web-head-in[data-langs="yes"] .web-id > :last-child {
+    padding-right: 6.5rem;
+  }
+
+  .web-reach {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: -2;
+    grid-row: 2;
+    align-items: flex-end;
+    justify-content: space-between;
+    align-self: end;
+    gap: 0.75em var(--gap);
+  }
+
+  .web-contacts {
+    flex: 1 1 14em;
+    margin: 0;
+  }
+
+  .web-pdf {
+    margin: 0;
+  }
+
+  /* Cao bằng khối chữ bên cạnh để mép trên và mép dưới thẳng hàng, nhưng không kéo dài quá mức. */
+  .web-photo {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    width: 8.5em;
+    height: auto;
+    min-height: 10.625em;
+    max-height: 13.5em;
+  }
+
+  .web-section {
+    display: grid;
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    column-gap: var(--gap);
+    align-items: baseline;
+    padding-block: 1.75em;
+  }
+
+  .web-h2 {
+    position: sticky;
+    top: 1.5em;
+    font-size: 1.0625em;
+  }
+
+  .web-body {
+    grid-column: 2;
+  }
+
+  .web-h2 + .web-body {
+    margin-top: 0;
+  }
+}
+
+/* Máy tính xách tay thấp và điện thoại xoay ngang: nhường chỗ cho nội dung. */
+@media (min-width: 48em) and (max-height: 42em) {
+  .web-head-in {
+    padding-block: 1.5em;
+  }
+}
+
+/* Màn hình lớn thường đặt xa mắt hơn. */
+@media (min-width: 100em) {
+  .web {
+    font-size: 1.125rem;
+  }
+}
+
+/* Chỉ thu nhỏ vùng bấm khi chắc chắn không có màn hình cảm ứng. */
+@media not all and (any-pointer: coarse) {
+  .web-contacts li > * {
+    min-height: 1.9em;
+  }
+
+  .web-entry-link {
+    padding-block: 0;
+    margin-block: 0;
+  }
+}
+
+/* Mẫu "classic": tên mục trên dải nền nhạt, nội dung chạy hết bề ngang */
+
+.web[data-template="classic"] {
+  --name: var(--ink);
+}
+
+.web[data-template="classic"] .web-headline {
+  color: var(--accent-ink);
+}
+
+.web[data-template="classic"] .web-section {
+  display: block;
+  padding-block: 0.875em 1.125em;
+  border-top: 0;
+}
+
+.web[data-template="classic"] .web-h2 {
+  position: static;
+  margin-bottom: 0.75em;
+  padding: 0.25em 0.75em;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 1.125em;
+}
+
+/* Mẫu "margin": phần chung ở trên đã đặt tên mục ở lề, chỉ thêm sắc độ riêng */
+
+.web[data-template="margin"] {
+  --name: var(--ink);
+}
+
+.web[data-template="margin"] .web-name {
+  font-weight: 600;
+}
+
+.web[data-template="margin"] .web-headline {
+  color: var(--accent-ink);
+}
+
+/* Mẫu "timeline": mỗi việc là một mốc trên vạch dọc */
+
+.web[data-template="timeline"] .web-head {
+  border-bottom: 3px solid var(--accent);
+}
+
+.web[data-template="timeline"] .web-section {
+  display: block;
+  border-top: 0;
+  padding-block: 1.25em 0.75em;
+}
+
+.web[data-template="timeline"] .web-h2 {
+  position: static;
+  margin-bottom: 0.75em;
+  font-size: 1.25em;
+}
+
+.web[data-template="timeline"] .web-entry {
+  margin-left: 0.375em;
+  padding: 0 0 1.75em 1.25em;
+  border-left: 2px solid var(--accent-line);
+}
+
+.web[data-template="timeline"] .web-entry + .web-entry {
+  margin-top: 0;
+}
+
+.web[data-template="timeline"] .web-entry:last-child {
+  padding-bottom: 0.25em;
+}
+
+.web[data-template="timeline"] .web-entry > .web-entry-head .web-entry-title::before {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline: calc(-1.25rem - 0.3125rem - 1px) calc(0.9375rem + 1px);
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.08em;
+}
+
+/* Mẫu "modern": dải màu nhấn ở đầu trang, các mục cách nhau bằng khoảng trắng */
+
+.web[data-template="modern"] {
+  --name: inherit;
+  --heading: var(--ink);
+}
+
+.web[data-template="modern"] .web-head {
+  --focus: var(--on-accent);
+  --underline: var(--on-accent-soft);
+  --button: var(--on-accent);
+  --button-text: var(--accent);
+  --button-edge: var(--on-accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.web[data-template="modern"] .web-section {
+  border-top: 0;
+}
+
+/* Mẫu "sidebar": đầu trang nền nhạt, một vạch dọc tách cột tên mục */
+
+.web[data-template="sidebar"] {
+  --name: var(--ink);
+}
+
+.web[data-template="sidebar"] .web-head {
+  --photo: #fff;
+  background: var(--accent-soft);
+}
+
+.web[data-template="sidebar"] .web-section:first-child {
+  border-top: 0;
+}
+
+@media (min-width: 48em) {
+  .web[data-template="sidebar"] .web-sections {
+    position: relative;
+  }
+
+  .web[data-template="sidebar"] .web-sections::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--edge) + var(--side) + var(--gap) / 2);
+    width: 1px;
+    background: var(--line);
+  }
+
+  .web[data-template="sidebar"] .web-section {
+    border-top: 0;
+  }
+}
+
+/* Mẫu "solid": tên mục là nhãn nền đậm, nội dung chạy hết bề ngang */
+
+.web[data-template="solid"] {
+  --name: var(--ink);
+}
+
+.web[data-template="solid"] .web-head {
+  border-top: 0.625rem solid var(--accent);
+}
+
+.web[data-template="solid"] .web-headline {
+  color: var(--accent-ink);
+}
+
+.web[data-template="solid"] .web-section {
+  display: block;
+  border-top: 0;
+  padding-block: 0.75em 1.25em;
+}
+
+.web[data-template="solid"] .web-h2 {
+  position: static;
+  width: fit-content;
+  margin-bottom: 0.75em;
+  padding: 0.2em 0.75em;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.0625em;
+}
+
+/* Mẫu "panel": dải màu ở đầu trang, tên mục có vạch đậm bên dưới */
+
+.web[data-template="panel"] {
+  --name: inherit;
+}
+
+.web[data-template="panel"] .web-head {
+  --focus: var(--on-accent);
+  --underline: var(--on-accent-soft);
+  --button: var(--on-accent);
+  --button-text: var(--accent);
+  --button-edge: var(--on-accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.web[data-template="panel"] .web-section {
+  display: block;
+  border-top: 0;
+  padding-block: 1.25em 1em;
+}
+
+.web[data-template="panel"] .web-h2 {
+  position: static;
+  margin-bottom: 0.75em;
+  padding-bottom: 0.25em;
+  border-bottom: 2px solid var(--accent);
+  font-size: 1.1875em;
+}
+
+/* Mẫu "harvard": đen trắng, căn giữa, tên mục luôn nằm trên nội dung */
+
+.web[data-template="harvard"] {
+  --ink: #111;
+}
+
+.web[data-template="harvard"] .web-wrap {
+  max-width: 42em;
+}
+
+.web[data-template="harvard"] .web-head-in {
+  display: flex;
+  justify-content: center;
+  column-gap: 0.5em;
+  padding-bottom: 1em;
+  text-align: center;
+}
+
+.web[data-template="harvard"] .web-id {
+  flex-basis: 100%;
+}
+
+.web[data-template="harvard"] .web-id > :last-child {
+  padding-right: 0;
+}
+
+.web[data-template="harvard"] .web-reach {
+  display: contents;
+}
+
+.web[data-template="harvard"] .web-contacts {
+  flex-basis: 100%;
+  justify-content: center;
+}
+
+.web[data-template="harvard"] :is(.web-pdf, .web-langs) {
+  align-self: center;
+  margin: 0.5em 0 0;
+}
+
+.web[data-template="harvard"] .web-section {
+  display: block;
+  padding-block: 1em;
+  border-top: 0;
+}
+
+.web[data-template="harvard"] .web-h2 {
+  position: static;
+  margin-bottom: 0.75em;
+  border-bottom: 1px solid var(--ink);
+  font-size: 1em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Dòng nhắc khi xem bản nháp */
+
+.web-notice {
+  margin: 0;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid #e3cf95;
+  background: #fff6db;
+  color: #4d3a00;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+/* Trang báo ngắn: không tìm thấy CV, hoặc chưa chọn CV mặc định */
+
+.web-message {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 18vh, 12rem) 1.25rem 3rem;
+}
+
+.web-message h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.5;
+}
+
+.web-message p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+/* In thẳng từ trình duyệt: bỏ nút bấm và mảng màu, không cắt đôi một dự án hay một dòng */
+
+@media print {
+  @page {
+    margin: 14mm 15mm;
+  }
+
+  .web {
+    --ink: #000;
+    --line: #b5bac3;
+    font-size: 10.5pt;
+  }
+
+  .web[data-template] .web-head {
+    background: none;
+    color: var(--ink);
+  }
+
+  .web:is([data-template="modern"], [data-template="panel"]) {
+    --name: var(--accent-ink);
+  }
+
+  .web-notice,
+  .web-pdf,
+  .web-langs {
+    display: none;
+  }
+
+  .web-wrap {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .web-head-in {
+    padding-block: 0 1em;
+  }
+
+  .web-contacts li > * {
+    min-height: 0;
+  }
+
+  .web-section {
+    padding-block: 1em;
+  }
+
+  .web-h2 {
+    position: static;
+  }
+
+  .web a {
+    text-decoration-line: none;
+  }
+
+  .web-h2,
+  .web-entry-head {
+    break-after: avoid;
+  }
+
+  .web-entry-head,
+  .web-child,
+  .web-skills li,
+  .web-bullets li {
+    break-inside: avoid;
+  }
+
+  .web-text {
+    orphans: 3;
+    widows: 3;
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "cv-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quản lý nhiều CV: trang quản trị, trang công khai cho nhà tuyển dụng, xuất PDF.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/server/main.ts --dev",
+    "build": "vite build",
+    "start": "node --import tsx src/server/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node scripts/vitest.mjs run",
+    "setup": "node --import tsx scripts/setup.ts",
+    "password": "node --import tsx scripts/set-password.ts",
+    "export": "node --import tsx scripts/export-static.ts",
+    "pdf": "node --import tsx scripts/export-pdf.ts",
+    "backup": "node --import tsx scripts/backup.ts"
+  },
+  "dependencies": {
+    "@expo-google-fonts/be-vietnam-pro": "0.4.1",
+    "@expo-google-fonts/inter": "0.4.3",
+    "@expo-google-fonts/source-serif-4": "0.4.2",
+    "@fontsource/be-vietnam-pro": "6.0.1",
+    "@fontsource/inter": "6.0.1",
+    "@fontsource/source-serif-4": "6.0.2",
+    "@hono/node-server": "2.2.0",
+    "@libsql/client": "0.18.0",
+    "drizzle-orm": "0.45.4",
+    "fflate": "0.8.4",
+    "hono": "5.0.6",
+    "puppeteer-core": "26.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.17",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "@dnd-kit/sortable": "10.0.0",
+    "@dnd-kit/utilities": "3.2.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/react-query": "^5.0.0",
+    "@tanstack/react-router": "^1.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "lucide-react": "1.96.0",
+    "radix-ui": "1.10.1",
+    "sonner": "2.0.8",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.79.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

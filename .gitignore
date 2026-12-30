@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-public/
+dist-pdf/
+*.tsbuildinfo
+.env
+.env.local
+
+# Dữ liệu thật (CSDL, ảnh, sao lưu) và nội dung CV ban đầu có số điện thoại, địa chỉ:
+# không đưa lên kho mã công khai.
+data/
+seed/
